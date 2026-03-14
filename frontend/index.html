@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Voice AI Clinic Assistant</title>
+<style>
+body{font-family:Arial;background:#f4f4f4;text-align:center}
+#chat{width:60%;margin:auto;background:white;padding:20px;border-radius:10px;height:400px;overflow:auto;text-align:left}
+input{padding:10px;width:60%}
+button{padding:10px;margin:5px}
+</style>
+</head>
+
+<body>
+
+<h2>🏥 AI Clinical Appointment Assistant</h2>
+
+<div id="chat"></div>
+
+<br>
+
+<input id="msg" placeholder="Type message or use microphone"/>
+<button onclick="send()">Send</button>
+<button onclick="startVoice()">🎤 Speak</button>
+
+<script>
+
+let ws = new WebSocket("ws://127.0.0.1:8000/chat")
+let chat = document.getElementById("chat")
+
+ws.onmessage = function(event){
+
+    let msg = document.createElement("p")
+    msg.innerHTML = "<b>AI:</b> " + event.data
+
+    chat.appendChild(msg)
+    chat.scrollTop = chat.scrollHeight
+}
+
+function send(){
+
+    let input = document.getElementById("msg")
+    let text = input.value
+
+    if(text==="") return
+
+    let msg = document.createElement("p")
+    msg.innerHTML = "<b>You:</b> " + text
+
+    chat.appendChild(msg)
+
+    ws.send(text)
+
+    input.value=""
+    chat.scrollTop = chat.scrollHeight
+}
+
+function startVoice(){
+
+    const recognition = new(window.SpeechRecognition || window.webkitSpeechRecognition)()
+
+    recognition.lang = "en-IN"
+    recognition.start()
+
+    recognition.onresult = function(event){
+
+        let speech = event.results[0][0].transcript
+
+        document.getElementById("msg").value = speech
+        send()
+    }
+}
+
+</script>
+
+</body>
+</html>
